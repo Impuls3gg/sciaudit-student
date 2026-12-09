@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SciAudit · Ручная разметка</title>
+<style>
+  :root { color-scheme: light; --ink: #1b2537; --muted: #516178; --line: #d7dfe9; --accent: #214f91; --soft: #edf4ff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f5f7fa; color: var(--ink); font: 15px/1.5 system-ui, sans-serif; }
+  main { max-width: 1320px; margin: auto; padding: 28px clamp(14px, 4vw, 48px) 42px; }
+  h1, h2, p { margin: 0; }
+  h1 { font-size: clamp(24px, 4vw, 34px); letter-spacing: -.025em; }
+  h2 { font-size: 19px; }
+  header p { margin-top: 5px; color: var(--muted); }
+  .bar, .panel, .saved { background: white; border: 1px solid var(--line); border-radius: 12px; }
+  .bar { margin-top: 20px; padding: 14px; display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+  .bar label { flex: 1 1 220px; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-top: 16px; }
+  .panel, .saved { padding: clamp(12px, 2vw, 20px); min-width: 0; }
+  label { display: grid; gap: 5px; font-weight: 600; }
+  input, textarea, select, button { font: inherit; }
+  input, textarea, select { width: 100%; color: var(--ink); padding: 7px 9px; border: 1px solid #aeb9c9; border-radius: 6px; background: white; }
+  input[type="file"] { font-size: 13px; }
+  textarea { resize: vertical; }
+  button { padding: 8px 12px; font-weight: 650; color: #23375a; background: white; border: 1px solid #aeb9c9; border-radius: 7px; cursor: pointer; }
+  button:hover:not(:disabled) { background: var(--soft); }
+  button.primary { color: white; background: var(--accent); border-color: var(--accent); }
+  button.primary:hover:not(:disabled) { background: #173c70; }
+  button:disabled { opacity: .48; cursor: default; }
+  :focus-visible { outline: 3px solid #4b80cc; outline-offset: 2px; }
+  .muted, small { color: var(--muted); }
+  #paper-info, #search-count { margin: 7px 0; }
+  #blocks { overflow-y: auto; max-height: 570px; padding: 1px 5px 1px 1px; }
+  .block { margin-bottom: 8px; padding: 10px 11px; border: 1px solid var(--line); border-radius: 7px; }
+  .block.selected { background: var(--soft); border-color: #9fb8dc; }
+  .block label { display: flex; align-items: baseline; gap: 8px; cursor: pointer; }
+  .block input { flex: none; width: auto; margin: 0; }
+  .block p { margin: 5px 0 0 20px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .form-top, .saved-top, .actions, .tag-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .form-top, .saved-top { justify-content: space-between; }
+  fieldset { display: grid; gap: 10px; border: 0; margin: 10px 0 0; padding: 0; min-width: 0; }
+  .pair { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 8px; }
+  .tags { min-height: 32px; }
+  .tag { padding: 3px 8px; font-family: ui-monospace, monospace; background: var(--soft); }
+  .status { margin-top: 10px; min-height: 1.5em; color: #254874; }
+  .status.error { color: #9c2828; }
+  .saved { margin-top: 16px; }
+  .saved ul { list-style: none; margin: 10px 0 0; padding: 0; }
+  .saved li { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 10px; border-top: 1px solid var(--line); padding: 8px 0; }
+  .saved li span { flex: 1 1 250px; overflow-wrap: anywhere; }
+  code { font: .9em ui-monospace, monospace; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } #blocks { max-height: 350px; } }
+  @media (max-width: 430px) { .pair { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Ручная разметка SciAudit</h1>
+    <p>Откройте структурированный текст статьи, отметьте доказательства и выгрузите разметку для своего PR.</p>
+  </header>
+
+  <section class="bar" aria-label="Статья и автор">
+    <label>Статья в формате JSON <input id="paper-file" type="file" accept=".json,application/json"></label>
+    <label>Ваш логин GitHub <input id="author" type="text" autocomplete="username" placeholder="Например, student01"></label>
+  </section>
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+
+  <div class="grid">
+    <section class="panel" aria-labelledby="paper-title">
+      <h2 id="paper-title">Блоки статьи</h2>
+      <p class="muted" id="paper-info">Выберите JSON статьи, например P016.json.</p>
+      <label>Поиск по тексту, разделу и bid <input type="search" id="search" disabled placeholder="Например, accuracy или b002"></label>
+      <p class="muted" id="search-count"></p>
+      <div id="blocks" role="group" aria-label="Выбор доказательных блоков"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="entry-title">
+      <form id="entry">
+        <div class="form-top">
+          <h2 id="entry-title">Утверждение</h2>
+          <code id="entry-id"></code>
+        </div>
+        <fieldset id="fields" disabled>
+          <label>Текст утверждения <textarea id="claim" rows="2" required></textarea></label>
+          <label>Место исходной формулировки <input id="location" required placeholder="Abstract, p. 1"></label>
+          <div class="pair">
+            <label>Вердикт
+              <select id="verdict" required>
+                <option value="">Выберите вердикт</option>
+                <option value="warranted">warranted · подтверждается</option>
+                <option value="overclaimed">overclaimed · вывод слишком широк</option>
+                <option value="contradicted">contradicted · противоречит данным</option>
+                <option value="insufficient">insufficient · данных недостаточно</option>
+              </select>
+            </label>
+            <label>Время, минуты <input id="minutes" type="number" min="0" step="any" required></label>
+          </div>
+          <div>
+            <strong>Доказательные блоки</strong>
+            <div class="tags tag-row" id="selected"></div>
+          </div>
+          <label>Обоснование <textarea id="rationale" rows="3" required placeholder="Укажите, какие данные и условия подтверждают выбранный вердикт."></textarea></label>
+          <div class="actions">
+            <button type="submit" class="primary">Сохранить запись</button>
+            <button id="new" type="button">Новая запись</button>
+          </div>
+        </fieldset>
+      </form>
+    </section>
+  </div>
+
+  <section class="saved" aria-labelledby="saved-title">
+    <div class="saved-top">
+      <h2 id="saved-title">Сохранённые записи <span id="progress" class="muted">0</span></h2>
+      <div class="actions">
+        <button id="export-inputs" disabled>Скачать inputs.jsonl</button>
+        <button id="export-manual" disabled>Скачать manual.jsonl</button>
+      </div>
+    </div>
+    <p class="muted" id="destination"></p>
+    <ul id="records"></ul>
+  </section>
+</main>
+<script>
+  "use strict";
+  const field = id => document.getElementById(id);
+  const fields = ["claim", "location", "verdict", "minutes", "rationale"];
+  const views = {paper: null, blocks: new Map(), selected: new Set(), records: [], editing: null, dirty: false};
+
+  function status(message, error = false) {
+    field("status").textContent = message;
+    field("status").classList.toggle("error", error);
+  }
+
+  function storageKey() { return "sciaudit-manual-v1:" + views.paper.paper_id; }
+
+  function keepRecords() {
+    try {
+      localStorage.setItem(storageKey(), JSON.stringify(views.records));
+      localStorage.setItem("sciaudit-annotator", field("author").value.trim());
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function nextId() {
+    const used = new Set(views.records.map(record => record.input.instance_id));
+    for (let number = 1; ; number += 1) {
+      const id = views.paper.paper_id + "_C" + String(number).padStart(2, "0");
+      if (!used.has(id)) return id;
+    }
+  }
+
+  function renderBlocks() {
+    const search = field("search").value.trim().toLowerCase();
+    const tokens = search.split(/\s+/).filter(Boolean);
+    const hits = views.paper.blocks.filter(block => {
+      const text = [block.bid, block.kind, block.section, block.page, block.label, block.text].join(" ").toLowerCase();
+      return tokens.every(token => text.includes(token));
+    });
+    const blocks = document.createDocumentFragment();
+    for (const block of hits) {
+      const card = document.createElement("article");
+      card.className = "block";
+      card.classList.toggle("selected", views.selected.has(block.bid));
+      const label = document.createElement("label");
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.checked = views.selected.has(block.bid);
+      checkbox.addEventListener("change", () => {
+        if (checkbox.checked) views.selected.add(block.bid);
+        else views.selected.delete(block.bid);
+        views.dirty = true;
+        card.classList.toggle("selected", checkbox.checked);
+        renderSelected();
+      });
+      label.append(checkbox, [block.bid, block.section, block.page != null ? "с. " + block.page : "", block.label].filter(Boolean).join(" · "));
+      const text = document.createElement("p");
+      text.textContent = block.text;
+      card.append(label, text);
+      blocks.append(card);
+    }
+    field("blocks").replaceChildren(blocks);
+    field("search-count").textContent = hits.length
+      ? "Блоков: " + hits.length + " из " + views.paper.blocks.length
+      : "Совпадений нет.";
+  }
+
+  function renderSelected() {
+    const container = field("selected");
+    container.replaceChildren();
+    if (!views.selected.size) {
+      const help = document.createElement("small");
+      help.textContent = "Отметьте нужные блоки в списке статьи.";
+      container.append(help);
+    }
+    for (const id of views.selected) {
+      const tag = document.createElement("button");
+      tag.type = "button";
+      tag.className = "tag";
+      tag.textContent = id + " ×";
+      tag.setAttribute("aria-label", "Убрать блок " + id);
+      tag.addEventListener("click", () => {
+        views.selected.delete(id);
+        views.dirty = true;
+        renderSelected();
+        renderBlocks();
+      });
+      container.append(tag);
+    }
+  }
+
+  function openEntry(record = null) {
+    views.editing = record ? record.input.instance_id : null;
+    field("entry-id").textContent = views.editing || nextId();
+    for (const name of fields) field(name).value = "";
+    views.selected.clear();
+    if (record) {
+      field("claim").value = record.input.claim.text;
+      field("location").value = record.input.claim.source_location;
+      field("verdict").value = record.manual.verdict;
+      field("minutes").value = record.manual.human_minutes;
+      field("rationale").value = record.manual.rationale;
+      field("author").value = record.manual.annotator_id;
+      views.selected = new Set(record.manual.supporting_eids);
+    }
+    views.dirty = false;
+    renderSelected();
+    renderBlocks();
+  }
+
+  function discardDraft() {
+    return !views.dirty || confirm("В форме есть несохранённые изменения. Продолжить?");
+  }
+
+  function renderRecords() {
+    const count = views.records.length;
+    field("progress").textContent = count + " / 6 минимум";
+    field("export-inputs").disabled = field("export-manual").disabled = !count;
+    const list = field("records");
+    list.replaceChildren();
+    for (const record of views.records) {
+      const item = document.createElement("li");
+      const summary = document.createElement("span");
+      summary.textContent = record.input.instance_id + " · " + record.manual.verdict + " · " + record.input.claim.text;
+      const edit = document.createElement("button");
+      edit.textContent = "Открыть";
+      edit.addEventListener("click", () => {
+        if (discardDraft()) {
+          openEntry(record);
+          field("claim").focus();
+        }
+      });
+      item.append(summary, edit);
+      list.append(item);
+    }
+  }
+
+  function loadPaper(paper) {
+    if (!paper || !/^[A-Za-z0-9_-]+$/.test(paper.paper_id || "") ||
+        typeof paper.title !== "string" || !paper.title.trim() ||
+        !Array.isArray(paper.blocks) || !paper.blocks.length) {
+      throw new Error("Нужен JSON статьи с paper_id, title и непустым массивом blocks.");
+    }
+    const blocks = new Map();
+    for (const block of paper.blocks) {
+      if (!block || typeof block.bid !== "string" || !block.bid.trim() ||
+          typeof block.text !== "string" || !block.text.trim() || blocks.has(block.bid)) {
+        throw new Error("У каждого блока должны быть уникальный bid и непустой текст.");
+      }
+      blocks.set(block.bid, block);
+    }
+    views.paper = paper;
+    views.blocks = blocks;
+    views.records = [];
+    try {
+      views.records = JSON.parse(localStorage.getItem(storageKey()) || "[]");
+    } catch (error) {
+      // Local storage can be unavailable for local files in some browsers.
+    }
+    field("paper-info").textContent = paper.paper_id + " · " + paper.title;
+    field("search").disabled = field("fields").disabled = false;
+    field("search").value = "";
+    field("destination").textContent = "Папка для двух выгрузок: data/annotations/" + paper.paper_id + "/";
+    openEntry();
+    renderRecords();
+    status("Статья открыта. Найдите и отметьте доказательные блоки для утверждения.");
+  }
+
+  field("paper-file").addEventListener("change", async event => {
+    const file = event.target.files[0];
+    if (!file || !discardDraft()) {
+      event.target.value = "";
+      return;
+    }
+    try {
+      loadPaper(JSON.parse(await file.text()));
+    } catch (error) {
+      status("Не удалось открыть статью. " + error.message, true);
+    } finally {
+      event.target.value = "";
+    }
+  });
+  field("search").addEventListener("input", renderBlocks);
+  field("fields").addEventListener("input", () => { views.dirty = true; });
+  field("new").addEventListener("click", () => {
+    if (discardDraft()) {
+      openEntry();
+      field("claim").focus();
+    }
+  });
+
+  field("entry").addEventListener("submit", event => {
+    event.preventDefault();
+    const author = field("author").value.trim();
+    const claimText = field("claim").value.trim();
+    const location = field("location").value.trim();
+    const rationale = field("rationale").value.trim();
+    const verdict = field("verdict").value;
+    const minutes = field("minutes").valueAsNumber;
+    if (!author) {
+      status("Укажите логин GitHub.", true);
+      field("author").focus();
+      return;
+    }
+    if (!claimText || !location || !rationale || !verdict || !Number.isFinite(minutes) || minutes < 0) {
+      status("Заполните утверждение, место в статье, вердикт, обоснование и время.", true);
+      return;
+    }
+    if (!views.selected.size && verdict !== "insufficient") {
+      status("Отметьте хотя бы один доказательный блок для этого вердикта.", true);
+      return;
+    }
+    if ([...views.selected].some(id => !views.blocks.has(id))) {
+      status("Один из выбранных блоков отсутствует в открытой версии статьи. Сверьте ссылки.", true);
+      return;
+    }
+    const paperId = views.paper.paper_id;
+    const instanceId = views.editing || nextId();
+    const input = {
+      instance_id: instanceId, paper_id: paperId, article_path: "data/papers/" + paperId + ".json",
+      claim: {text: claimText, source_location: location}
+    };
+    const manual = {
+      instance_id: instanceId, method: "manual", verdict, supporting_eids: [...views.selected],
+      rationale, annotator_id: author, reviewer_id: null, changes_from_raw: [],
+      review_status: "draft", human_minutes: minutes
+    };
+    const position = views.records.findIndex(record => record.input.instance_id === instanceId);
+    if (position === -1) views.records.push({input, manual});
+    else views.records[position] = {input, manual};
+    const persisted = keepRecords();
+    openEntry();
+    renderRecords();
+    status(instanceId + " сохранена." + (persisted ? "" : " Хранилище браузера недоступно. Скачайте оба файла перед закрытием."));
+    field("claim").focus();
+  });
+
+  function download(kind, filename) {
+    if (views.dirty && !confirm("Последние правки в форме не сохранены. Выгрузить сохранённые записи?")) return;
+    if (views.records.some(record => record.manual.supporting_eids.some(id => !views.blocks.has(id)))) {
+      status("В сохранённых записях есть ссылки на блоки, которых нет в открытой статье. Откройте записи и исправьте ссылки.", true);
+      return;
+    }
+    const data = views.records.map(record => JSON.stringify(record[kind])).join("\n") + "\n";
+    const url = URL.createObjectURL(new Blob([data], {type: "application/x-ndjson;charset=utf-8"}));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  field("export-inputs").addEventListener("click", () => download("input", "inputs.jsonl"));
+  field("export-manual").addEventListener("click", () => download("manual", "manual.jsonl"));
+  try { field("author").value = localStorage.getItem("sciaudit-annotator") || ""; }
+  catch (error) { /* The form works with downloads when browser storage is disabled. */ }
+</script>
+</body>
+</html>
