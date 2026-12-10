@@ -92,13 +92,19 @@ python run.py --method agent --input data/submission/inputs.jsonl --output outpu
 
 `outputs/agent_raw.jsonl` содержит ответы второго вызова, прошедшие схему и проверку ссылок. В `logs/agent.jsonl` сохраняются ранги и оценки BM25, контекст каждого этапа, оба исходных ответа и ошибки. Путь журнала задаётся флагом `--log`. При ошибке второй проверки программа сохраняет оба исходных ответа, продолжает прогон для остальных утверждений и возвращает код 1. Для сравнения с baseline используйте одинаковые настройки модели и бюджета контекста.
 
-## Команды для следующих этапов
+## Валидация, комплектность и метрики
 
 ```bash
-python -m pip install -r requirements.txt
+python scripts/validate.py --kind paper --path data/papers/P016.json
 python scripts/validate.py --kind input --path data/submission/inputs.jsonl
+python scripts/validate.py --kind prediction --path data/submission/agent_raw.jsonl --inputs data/submission/inputs.jsonl
 python scripts/check_submission.py --data-dir data/submission
-python scripts/score.py --gold data/submission/final_annotations.jsonl --pred data/submission/agent_raw.jsonl
+python scripts/score.py --gold data/submission/final_annotations.jsonl \
+  --pred data/submission/llm_raw.jsonl --pred data/submission/agent_raw.jsonl
 ```
+
+Валидатор также принимает `--kind annotation` и `--kind review`. Для записей с доказательствами он сверяет `instance_id` и ссылки на блоки с файлом `--inputs`. Проверка комплектности охватывает статьи и файлы из `data/submission/`, включая независимые проверки, согласованные решения и исправления обоих методов. При пропуске файлов или записей она выводит ошибки и возвращает код 1.
+
+`score.py` выводит JSON с итогами по всему набору и по каждой статье. Матрица ошибок содержит итоговые вердикты в строках и прогнозы в столбцах. Macro-F1 учитывает классы, которые встречаются в итоговой разметке или предсказаниях. Precision и recall доказательств считаются по точным совпадениям `bid` внутри каждого утверждения с суммированием по всему набору. Для сравнения числа исправлений и времени передайте по одному `--corrected` на каждый `--pred` в том же порядке.
 
 Структура и JSON-схемы взяты из [шаблона задания](https://github.com/mcpushka/project-repo/tree/314a311).
