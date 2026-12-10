@@ -1,23 +1,25 @@
-# Вклад участников
+# Вклад участников команды token destroyers
 
-## Impuls3gg / Gadel Mahmutov
+## Гадель Махмутов
 
-- Подготовил машиночитаемую статью CAR-bench (P016), шесть утверждений и их ручную разметку. [PR № 2](https://github.com/Impuls3gg/sciaudit-student/pull/2)
-- Добавил инструменты конвертации PDF и ручной разметки, запуск Qwen в JupyterLab, baseline, поиск и перепроверку агента, валидацию и метрики. [Инструменты](https://github.com/Impuls3gg/sciaudit-student/commit/2390af8) · [Qwen](https://github.com/Impuls3gg/sciaudit-student/commit/ea8c556) · [Baseline](https://github.com/Impuls3gg/sciaudit-student/pull/6) · [Агент](https://github.com/Impuls3gg/sciaudit-student/pull/8) · [Проверки и метрики](https://github.com/Impuls3gg/sciaudit-student/pull/11)
-- Собрал входы и результаты прогонов. Провёл семь независимых ревью HawkBench и отдельно задокументировал сверку двух спорных случаев с PDF. [Прогоны](https://github.com/Impuls3gg/sciaudit-student/pull/9) · [Ревью](https://github.com/Impuls3gg/sciaudit-student/pull/3) · [Сверка с PDF](https://github.com/Impuls3gg/sciaudit-student/pull/4)
+Подготовил CAR-bench (P016) и разметил шесть утверждений. Реализовал конвертацию PDF, форму разметки, запуск Qwen в JupyterLab, baseline, поиск и перепроверку агента, валидацию и метрики. Собрал входные данные и результаты прогонов.
 
-## avklesov
+Проверил семь утверждений HawkBench. Два спорных случая отдельно сверил с PDF. Проверил 12 ответов моделей по P016 с замером времени и подтвердил эквивалентность 16 вариантов для эксперимента на устойчивость.
 
-- Подготовил CoTA (P062), шесть утверждений и ручную разметку. [PR № 5](https://github.com/Impuls3gg/sciaudit-student/pull/5)
-- Проверил шесть утверждений CAR-bench и предложил уточнение вердикта P016_C04. Собрал 19 согласованных аннотаций и обновил файл ревью. [Ревью P016](https://github.com/Impuls3gg/sciaudit-student/pull/7) · [Итоговые аннотации](https://github.com/Impuls3gg/sciaudit-student/pull/10)
+[Разметка P016](https://github.com/Impuls3gg/sciaudit-student/pull/2), [инструменты разметки](https://github.com/Impuls3gg/sciaudit-student/commit/2390af8), [Qwen](https://github.com/Impuls3gg/sciaudit-student/commit/ea8c556), [baseline](https://github.com/Impuls3gg/sciaudit-student/pull/6), [агент](https://github.com/Impuls3gg/sciaudit-student/pull/8), [прогоны](https://github.com/Impuls3gg/sciaudit-student/pull/9), [метрики](https://github.com/Impuls3gg/sciaudit-student/pull/11).
 
-## mishin-mikhail
+[Ревью HawkBench](https://github.com/Impuls3gg/sciaudit-student/pull/3), [сверка спорных случаев](https://github.com/Impuls3gg/sciaudit-student/pull/4), [подтверждение вариантов](../data/robustness/manifest.jsonl).
 
-- Подготовил HawkBench (P068), семь утверждений и ручную разметку. [PR № 1](https://github.com/Impuls3gg/sciaudit-student/pull/1)
-- Согласовал выводы по шести утверждениям CoTA. Записи включены в общий файл ревью. [PR № 10](https://github.com/Impuls3gg/sciaudit-student/pull/10)
+## Алексей Клёсов
 
-## Проверка ответов и устойчивость
+Подготовил CoTA (P062) и разметил шесть утверждений. Выполнил независимое ревью шести утверждений CAR-bench, предложил уточнение для P016_C04 и собрал 19 согласованных аннотаций.
 
-- **Impuls3gg** сверил 12 ответов по P016 с PDF, записал время и подтвердил эквивалентность 16 вариантов устойчивости. [Baseline](../data/submission/llm_corrected.jsonl) · [Агент](../data/submission/agent_corrected.jsonl) · [Проверка вариантов](../data/robustness/manifest.jsonl)
-- **avklesov** сверил 12 ответов по P062 с PDF и записал время. [Baseline](../data/submission/llm_corrected.jsonl) · [Агент](../data/submission/agent_corrected.jsonl)
-- **mishin-mikhail** сверил 14 ответов по P068 с PDF и записал время. [Baseline](../data/submission/llm_corrected.jsonl) · [Агент](../data/submission/agent_corrected.jsonl)
+Проверил 12 ответов моделей по CoTA с замером времени. Собрал итоговые результаты эксперимента и материалы для сдачи.
+
+[Разметка P062](https://github.com/Impuls3gg/sciaudit-student/pull/5), [ревью P016](https://github.com/Impuls3gg/sciaudit-student/pull/7), [итоговые аннотации](https://github.com/Impuls3gg/sciaudit-student/pull/10), [отчёт и результаты](https://github.com/Impuls3gg/sciaudit-student/pull/12).
+
+## Михаил Мишин
+
+Подготовил HawkBench (P068) и разметил семь утверждений. Согласовал выводы по шести утверждениям CoTA и проверил 14 ответов моделей по HawkBench с замером времени.
+
+[Разметка P068](https://github.com/Impuls3gg/sciaudit-student/pull/1), [ревью CoTA](https://github.com/Impuls3gg/sciaudit-student/pull/10), [исправления ответов](https://github.com/Impuls3gg/sciaudit-student/pull/12).
