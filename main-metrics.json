@@ -1,0 +1,605 @@
+{
+  "gold": "data\\submission\\final_annotations.jsonl",
+  "comparisons": [
+    {
+      "predictions": "data\\submission\\llm_raw.jsonl",
+      "overall": {
+        "verdict": {
+          "correct": 9,
+          "total": 19,
+          "accuracy": 0.47368421052631576,
+          "macro_f1": 0.2142857142857143,
+          "per_class": {
+            "warranted": {
+              "gold": 9,
+              "predicted": 19,
+              "correct": 9,
+              "errors": 0,
+              "f1": 0.6428571428571429
+            },
+            "overclaimed": {
+              "gold": 9,
+              "predicted": 0,
+              "correct": 0,
+              "errors": 9,
+              "f1": 0.0
+            },
+            "contradicted": {
+              "gold": 0,
+              "predicted": 0,
+              "correct": 0,
+              "errors": 0,
+              "f1": null
+            },
+            "insufficient": {
+              "gold": 1,
+              "predicted": 0,
+              "correct": 0,
+              "errors": 1,
+              "f1": 0.0
+            }
+          },
+          "confusion_matrix": {
+            "warranted": {
+              "warranted": 9,
+              "overclaimed": 0,
+              "contradicted": 0,
+              "insufficient": 0
+            },
+            "overclaimed": {
+              "warranted": 9,
+              "overclaimed": 0,
+              "contradicted": 0,
+              "insufficient": 0
+            },
+            "contradicted": {
+              "warranted": 0,
+              "overclaimed": 0,
+              "contradicted": 0,
+              "insufficient": 0
+            },
+            "insufficient": {
+              "warranted": 1,
+              "overclaimed": 0,
+              "contradicted": 0,
+              "insufficient": 0
+            }
+          }
+        },
+        "evidence": {
+          "matched": 11,
+          "predicted": 39,
+          "gold": 55,
+          "precision": 0.28205128205128205,
+          "recall": 0.2,
+          "f1": 0.23404255319148937
+        }
+      },
+      "by_paper": {
+        "P016": {
+          "verdict": {
+            "correct": 4,
+            "total": 6,
+            "accuracy": 0.6666666666666666,
+            "macro_f1": 0.4,
+            "per_class": {
+              "warranted": {
+                "gold": 4,
+                "predicted": 6,
+                "correct": 4,
+                "errors": 0,
+                "f1": 0.8
+              },
+              "overclaimed": {
+                "gold": 2,
+                "predicted": 0,
+                "correct": 0,
+                "errors": 2,
+                "f1": 0.0
+              },
+              "contradicted": {
+                "gold": 0,
+                "predicted": 0,
+                "correct": 0,
+                "errors": 0,
+                "f1": null
+              },
+              "insufficient": {
+                "gold": 0,
+                "predicted": 0,
+                "correct": 0,
+                "errors": 0,
+                "f1": null
+              }
+            },
+            "confusion_matrix": {
+              "warranted": {
+                "warranted": 4,
+                "overclaimed": 0,
+                "contradicted": 0,
+                "insufficient": 0
+              },
+              "overclaimed": {
+                "warranted": 2,
+                "overclaimed": 0,
+                "contradicted": 0,
+                "insufficient": 0
+              },
+              "contradicted": {
+                "warranted": 0,
+                "overclaimed": 0,
+                "contradicted": 0,
+                "insufficient": 0
+              },
+              "insufficient": {
+                "warranted": 0,
+                "overclaimed": 0,
+                "contradicted": 0,
+                "insufficient": 0
+              }
+            }
+          },
+          "evidence": {
+            "matched": 5,
+            "predicted": 16,
+            "gold": 22,
+            "precision": 0.3125,
+            "recall": 0.22727272727272727,
+            "f1": 0.2631578947368421
+          }
+        },
+        "P062": {
+          "verdict": {
+            "correct": 3,
+            "total": 6,
+            "accuracy": 0.5,
+            "macro_f1": 0.3333333333333333,
+            "per_class": {
+              "warranted": {
+                "gold": 3,
+                "predicted": 6,
+                "correct": 3,
+                "errors": 0,
+                "f1": 0.6666666666666666
+              },
+              "overclaimed": {
+                "gold": 3,
+                "predicted": 0,
+                "correct": 0,
+                "errors": 3,
+                "f1": 0.0
+              },
+              "contradicted": {
+                "gold": 0,
+                "predicted": 0,
+                "correct": 0,
+                "errors": 0,
+                "f1": null
+              },
+              "insufficient": {
+                "gold": 0,
+                "predicted": 0,
+                "correct": 0,
+                "errors": 0,
+                "f1": null
+              }
+            },
+            "confusion_matrix": {
+              "warranted": {
+                "warranted": 3,
+                "overclaimed": 0,
+                "contradicted": 0,
+                "insufficient": 0
+              },
+              "overclaimed": {
+                "warranted": 3,
+                "overclaimed": 0,
+                "contradicted": 0,
+                "insufficient": 0
+              },
+              "contradicted": {
+                "warranted": 0,
+                "overclaimed": 0,
+                "contradicted": 0,
+                "insufficient": 0
+              },
+              "insufficient": {
+                "warranted": 0,
+                "overclaimed": 0,
+                "contradicted": 0,
+                "insufficient": 0
+              }
+            }
+          },
+          "evidence": {
+            "matched": 4,
+            "predicted": 13,
+            "gold": 15,
+            "precision": 0.3076923076923077,
+            "recall": 0.26666666666666666,
+            "f1": 0.2857142857142857
+          }
+        },
+        "P068": {
+          "verdict": {
+            "correct": 2,
+            "total": 7,
+            "accuracy": 0.2857142857142857,
+            "macro_f1": 0.14814814814814814,
+            "per_class": {
+              "warranted": {
+                "gold": 2,
+                "predicted": 7,
+                "correct": 2,
+                "errors": 0,
+                "f1": 0.4444444444444444
+              },
+              "overclaimed": {
+                "gold": 4,
+                "predicted": 0,
+                "correct": 0,
+                "errors": 4,
+                "f1": 0.0
+              },
+              "contradicted": {
+                "gold": 0,
+                "predicted": 0,
+                "correct": 0,
+                "errors": 0,
+                "f1": null
+              },
+              "insufficient": {
+                "gold": 1,
+                "predicted": 0,
+                "correct": 0,
+                "errors": 1,
+                "f1": 0.0
+              }
+            },
+            "confusion_matrix": {
+              "warranted": {
+                "warranted": 2,
+                "overclaimed": 0,
+                "contradicted": 0,
+                "insufficient": 0
+              },
+              "overclaimed": {
+                "warranted": 4,
+                "overclaimed": 0,
+                "contradicted": 0,
+                "insufficient": 0
+              },
+              "contradicted": {
+                "warranted": 0,
+                "overclaimed": 0,
+                "contradicted": 0,
+                "insufficient": 0
+              },
+              "insufficient": {
+                "warranted": 1,
+                "overclaimed": 0,
+                "contradicted": 0,
+                "insufficient": 0
+              }
+            }
+          },
+          "evidence": {
+            "matched": 2,
+            "predicted": 10,
+            "gold": 18,
+            "precision": 0.2,
+            "recall": 0.1111111111111111,
+            "f1": 0.14285714285714285
+          }
+        }
+      },
+      "human_corrections": {
+        "total": 19,
+        "verdict_changes": 10,
+        "evidence_changes": 19,
+        "human_minutes_total": 68.0,
+        "human_minutes_per_claim": 3.5789473684210527
+      }
+    },
+    {
+      "predictions": "data\\submission\\agent_raw.jsonl",
+      "overall": {
+        "verdict": {
+          "correct": 9,
+          "total": 19,
+          "accuracy": 0.47368421052631576,
+          "macro_f1": 0.2142857142857143,
+          "per_class": {
+            "warranted": {
+              "gold": 9,
+              "predicted": 19,
+              "correct": 9,
+              "errors": 0,
+              "f1": 0.6428571428571429
+            },
+            "overclaimed": {
+              "gold": 9,
+              "predicted": 0,
+              "correct": 0,
+              "errors": 9,
+              "f1": 0.0
+            },
+            "contradicted": {
+              "gold": 0,
+              "predicted": 0,
+              "correct": 0,
+              "errors": 0,
+              "f1": null
+            },
+            "insufficient": {
+              "gold": 1,
+              "predicted": 0,
+              "correct": 0,
+              "errors": 1,
+              "f1": 0.0
+            }
+          },
+          "confusion_matrix": {
+            "warranted": {
+              "warranted": 9,
+              "overclaimed": 0,
+              "contradicted": 0,
+              "insufficient": 0
+            },
+            "overclaimed": {
+              "warranted": 9,
+              "overclaimed": 0,
+              "contradicted": 0,
+              "insufficient": 0
+            },
+            "contradicted": {
+              "warranted": 0,
+              "overclaimed": 0,
+              "contradicted": 0,
+              "insufficient": 0
+            },
+            "insufficient": {
+              "warranted": 1,
+              "overclaimed": 0,
+              "contradicted": 0,
+              "insufficient": 0
+            }
+          }
+        },
+        "evidence": {
+          "matched": 10,
+          "predicted": 36,
+          "gold": 55,
+          "precision": 0.2777777777777778,
+          "recall": 0.18181818181818182,
+          "f1": 0.21978021978021978
+        }
+      },
+      "by_paper": {
+        "P016": {
+          "verdict": {
+            "correct": 4,
+            "total": 6,
+            "accuracy": 0.6666666666666666,
+            "macro_f1": 0.4,
+            "per_class": {
+              "warranted": {
+                "gold": 4,
+                "predicted": 6,
+                "correct": 4,
+                "errors": 0,
+                "f1": 0.8
+              },
+              "overclaimed": {
+                "gold": 2,
+                "predicted": 0,
+                "correct": 0,
+                "errors": 2,
+                "f1": 0.0
+              },
+              "contradicted": {
+                "gold": 0,
+                "predicted": 0,
+                "correct": 0,
+                "errors": 0,
+                "f1": null
+              },
+              "insufficient": {
+                "gold": 0,
+                "predicted": 0,
+                "correct": 0,
+                "errors": 0,
+                "f1": null
+              }
+            },
+            "confusion_matrix": {
+              "warranted": {
+                "warranted": 4,
+                "overclaimed": 0,
+                "contradicted": 0,
+                "insufficient": 0
+              },
+              "overclaimed": {
+                "warranted": 2,
+                "overclaimed": 0,
+                "contradicted": 0,
+                "insufficient": 0
+              },
+              "contradicted": {
+                "warranted": 0,
+                "overclaimed": 0,
+                "contradicted": 0,
+                "insufficient": 0
+              },
+              "insufficient": {
+                "warranted": 0,
+                "overclaimed": 0,
+                "contradicted": 0,
+                "insufficient": 0
+              }
+            }
+          },
+          "evidence": {
+            "matched": 4,
+            "predicted": 15,
+            "gold": 22,
+            "precision": 0.26666666666666666,
+            "recall": 0.18181818181818182,
+            "f1": 0.21621621621621623
+          }
+        },
+        "P062": {
+          "verdict": {
+            "correct": 3,
+            "total": 6,
+            "accuracy": 0.5,
+            "macro_f1": 0.3333333333333333,
+            "per_class": {
+              "warranted": {
+                "gold": 3,
+                "predicted": 6,
+                "correct": 3,
+                "errors": 0,
+                "f1": 0.6666666666666666
+              },
+              "overclaimed": {
+                "gold": 3,
+                "predicted": 0,
+                "correct": 0,
+                "errors": 3,
+                "f1": 0.0
+              },
+              "contradicted": {
+                "gold": 0,
+                "predicted": 0,
+                "correct": 0,
+                "errors": 0,
+                "f1": null
+              },
+              "insufficient": {
+                "gold": 0,
+                "predicted": 0,
+                "correct": 0,
+                "errors": 0,
+                "f1": null
+              }
+            },
+            "confusion_matrix": {
+              "warranted": {
+                "warranted": 3,
+                "overclaimed": 0,
+                "contradicted": 0,
+                "insufficient": 0
+              },
+              "overclaimed": {
+                "warranted": 3,
+                "overclaimed": 0,
+                "contradicted": 0,
+                "insufficient": 0
+              },
+              "contradicted": {
+                "warranted": 0,
+                "overclaimed": 0,
+                "contradicted": 0,
+                "insufficient": 0
+              },
+              "insufficient": {
+                "warranted": 0,
+                "overclaimed": 0,
+                "contradicted": 0,
+                "insufficient": 0
+              }
+            }
+          },
+          "evidence": {
+            "matched": 3,
+            "predicted": 10,
+            "gold": 15,
+            "precision": 0.3,
+            "recall": 0.2,
+            "f1": 0.24
+          }
+        },
+        "P068": {
+          "verdict": {
+            "correct": 2,
+            "total": 7,
+            "accuracy": 0.2857142857142857,
+            "macro_f1": 0.14814814814814814,
+            "per_class": {
+              "warranted": {
+                "gold": 2,
+                "predicted": 7,
+                "correct": 2,
+                "errors": 0,
+                "f1": 0.4444444444444444
+              },
+              "overclaimed": {
+                "gold": 4,
+                "predicted": 0,
+                "correct": 0,
+                "errors": 4,
+                "f1": 0.0
+              },
+              "contradicted": {
+                "gold": 0,
+                "predicted": 0,
+                "correct": 0,
+                "errors": 0,
+                "f1": null
+              },
+              "insufficient": {
+                "gold": 1,
+                "predicted": 0,
+                "correct": 0,
+                "errors": 1,
+                "f1": 0.0
+              }
+            },
+            "confusion_matrix": {
+              "warranted": {
+                "warranted": 2,
+                "overclaimed": 0,
+                "contradicted": 0,
+                "insufficient": 0
+              },
+              "overclaimed": {
+                "warranted": 4,
+                "overclaimed": 0,
+                "contradicted": 0,
+                "insufficient": 0
+              },
+              "contradicted": {
+                "warranted": 0,
+                "overclaimed": 0,
+                "contradicted": 0,
+                "insufficient": 0
+              },
+              "insufficient": {
+                "warranted": 1,
+                "overclaimed": 0,
+                "contradicted": 0,
+                "insufficient": 0
+              }
+            }
+          },
+          "evidence": {
+            "matched": 3,
+            "predicted": 11,
+            "gold": 18,
+            "precision": 0.2727272727272727,
+            "recall": 0.16666666666666666,
+            "f1": 0.20689655172413793
+          }
+        }
+      },
+      "human_corrections": {
+        "total": 19,
+        "verdict_changes": 10,
+        "evidence_changes": 19,
+        "human_minutes_total": 84.0,
+        "human_minutes_per_claim": 4.421052631578948
+      }
+    }
+  ]
+}
