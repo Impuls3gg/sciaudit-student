@@ -586,7 +586,7 @@
       "kind": "other",
       "section": "3.2 Main Results",
       "page": 8,
-      "text": "Axes: Level-1, Level-2, Level-3, Level-4; Performance. Legend: vanilla RAG - Sparse, vanilla RAG - Dense, vanilla RAG - Hybrid, RQRAG - Sparse, RQRAG - Dense, RQRAG - Hybrid, MemoRAG - Sparse, MemoRAG - Dense, MemoRAG - Hybrid. See the PDF for plotted values.",
+      "text": "Figure 5 compares sparse, dense, and hybrid retrieval for vanilla RAG, RQRAG, and MemoRAG across four HawkBench task levels. The vertical axis is labeled Performance. Values below are approximate readings from the bar heights, not numerical labels printed in the figure. The figure shows no error bars.\nMethod | Level | Sparse | Dense | Hybrid\nvanilla RAG | Level-1 | 47.3 | 57.5 | 56.7\nvanilla RAG | Level-2 | 27.7 | 38.6 | 39.1\nvanilla RAG | Level-3 | 10.4 | 27.3 | 27.1\nvanilla RAG | Level-4 | 8.7 | 18.3 | 18.2\nRQRAG | Level-1 | 65.1 | 73.6 | 75.3\nRQRAG | Level-2 | 29.1 | 46.8 | 48.1\nRQRAG | Level-3 | 12.7 | 28.6 | 24.9\nRQRAG | Level-4 | 11.9 | 17.4 | 16.9\nMemoRAG | Level-1 | 48.2 | 50.2 | 50.5\nMemoRAG | Level-2 | 40.1 | 37.3 | 37.1\nMemoRAG | Level-3 | 30.3 | 32.5 | 33.1\nMemoRAG | Level-4 | 25.4 | 28.7 | 30.0\nFor RQRAG, hybrid is above dense on Levels 1–2 and below dense on Levels 3–4. For MemoRAG, hybrid is close to dense on all four levels and below both sparse and dense on Level 2.",
       "label": "Figure 5"
     },
     {
