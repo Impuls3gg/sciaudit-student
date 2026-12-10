@@ -8,6 +8,7 @@ from tempfile import NamedTemporaryFile
 
 from jsonschema import ValidationError
 
+from src.agent import DEFAULT_TOP_K, run_agent
 from src.baseline import run_baseline
 from src.paper_loader import load_cases
 
@@ -32,20 +33,25 @@ def write_predictions(output, lines):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--method", choices=["baseline"], required=True)
+    parser.add_argument("--method", choices=["baseline", "agent"], required=True)
     parser.add_argument("--input", type=Path, required=True)
-    parser.add_argument("--output", type=Path, default=Path("outputs/llm_raw.jsonl"))
-    parser.add_argument("--log", type=Path, default=Path("logs/baseline.jsonl"))
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--log", type=Path)
     parser.add_argument("--context-tokens", type=int, default=8192)
     parser.add_argument("--max-new-tokens", type=int, default=384)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--agent-top-k", type=int, default=DEFAULT_TOP_K)
     args = parser.parse_args(argv)
     if not 0 < args.max_new_tokens < args.context_tokens:
         parser.error("--context-tokens must be greater than a positive --max-new-tokens.")
+    if args.method == "agent" and args.agent_top_k <= 0:
+        parser.error("--agent-top-k must be positive.")
 
     try:
         cases = load_cases(args.input, ROOT)
-        output, log_path = args.output.resolve(), args.log.resolve()
+        default_output = "agent_raw.jsonl" if args.method == "agent" else "llm_raw.jsonl"
+        output = (args.output or Path("outputs") / default_output).resolve()
+        log_path = (args.log or Path("logs") / f"{args.method}.jsonl").resolve()
         source_paths = {args.input.resolve(), *(case.paper_path for case in cases)}
         if output == log_path or {output, log_path} & source_paths:
             raise ValueError("The input, source papers, output and log need distinct paths.")
@@ -55,21 +61,26 @@ def main(argv=None):
 
         model = Qwen3Local(context_tokens=args.context_tokens)
         log_path.parent.mkdir(parents=True, exist_ok=True)
+        settings = {
+            "model": MODEL_ID,
+            "revision": MODEL_REVISION,
+            "generation_options": GENERATION_OPTIONS,
+            "context_tokens": args.context_tokens,
+            "max_new_tokens": args.max_new_tokens,
+            "seed": args.seed,
+        }
         with log_path.open("w", encoding="utf-8", newline="\n") as log:
-            log.write(json.dumps({
-                "model": MODEL_ID,
-                "revision": MODEL_REVISION,
-                "generation_options": GENERATION_OPTIONS,
-                "context_tokens": args.context_tokens,
-                "max_new_tokens": args.max_new_tokens,
-                "seed": args.seed,
-            }) + "\n")
-            predictions = run_baseline(
-                model, cases, schema, log, max_new_tokens=args.max_new_tokens, seed=args.seed,
-            )
+            runner = run_baseline
+            options = {"max_new_tokens": args.max_new_tokens, "seed": args.seed}
+            if args.method == "agent":
+                runner = run_agent
+                options["top_k"] = args.agent_top_k
+                settings.update(retrieval="bm25", top_k=args.agent_top_k)
+            log.write(json.dumps(settings) + "\n")
+            predictions = runner(model, cases, schema, log, **options)
         write_predictions(output, predictions)
     except (OSError, ValueError, RuntimeError, ImportError, ValidationError) as error:
-        print(f"Baseline failed: {error}", file=sys.stderr)
+        print(f"{args.method} failed: {error}", file=sys.stderr)
         return 1
 
     print(f"Saved {len(predictions)}/{len(cases)} predictions to {output}. Log: {log_path}")
