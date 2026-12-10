@@ -41,14 +41,20 @@ class Qwen3Local:
             use_safetensors=True,
         ).eval()
 
+    def _tokenize(self, messages):
+        prompt = self.tokenizer.apply_chat_template(
+            messages, tokenize=False, add_generation_prompt=True, enable_thinking=False,
+        )
+        return self.tokenizer(prompt, add_special_tokens=False, return_tensors="pt")
+
+    def prompt_token_count(self, messages):
+        return self._tokenize(messages)["input_ids"].shape[-1]
+
     def generate(self, messages, *, max_new_tokens=384, seed=42):
         """Return the raw text from one model generation for a fresh conversation."""
         if max_new_tokens <= 0:
             raise ValueError("max_new_tokens must be positive.")
-        prompt = self.tokenizer.apply_chat_template(
-            messages, tokenize=False, add_generation_prompt=True, enable_thinking=False,
-        )
-        inputs = self.tokenizer(prompt, add_special_tokens=False, return_tensors="pt")
+        inputs = self._tokenize(messages)
         input_tokens = inputs["input_ids"].shape[-1]
         if input_tokens + max_new_tokens > self.context_tokens:
             raise ValueError(

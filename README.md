@@ -52,7 +52,7 @@ python scripts/collect_manual.py --write
 - `tools/` содержит локальную форму ручной разметки.
 - `reports/` содержит общий отчёт и описание вклада участников.
 
-Сейчас в репозитории есть инструменты для подготовки и разметки статей, схемы, метаданные и синтетические примеры форматов в `data/examples/`. Реализация методов и рабочая разметка будут добавлены командой.
+В репозитории есть инструменты подготовки и разметки статей, схемы, baseline и синтетические примеры форматов в `data/examples/`.
 
 ## Qwen3-14B в JupyterLab
 
@@ -62,11 +62,24 @@ python scripts/collect_manual.py --write
 
 Baseline и агент могут переиспользовать `Qwen3Local.generate(messages)` из `src/local_llm.py`. Создавайте экземпляр модели один раз на прогон. Для сравнения зафиксируйте ту же ревизию, настройки генерации и бюджет контекста в обоих режимах.
 
-## Команды запуска после реализации
+## Запуск baseline
+
+В GPU-окружении с CUDA-версией PyTorch выполните из корня репозитория:
+
+```bash
+python -m pip install -r requirements-qwen.txt
+python scripts/collect_manual.py --write
+python run.py --method baseline --input data/submission/inputs.jsonl --output outputs/llm_raw.jsonl
+```
+
+Для проверки на синтетическом примере укажите `--input data/examples/inputs.jsonl`. Baseline загружает Qwen один раз и делает один вызов на утверждение. В промпт попадает утверждение и статья. Если полная статья превышает бюджет, программа ранжирует блоки по совпадениям слов с утверждением, повышает вес редких слов и берёт блоки до лимита. Блоки передаются в исходном порядке статьи. Бюджет можно задать флагами `--context-tokens` и `--max-new-tokens`.
+
+В `llm_raw.jsonl` сохраняются JSON-объекты модели в одну строку без переоценки вердиктов или правки ссылок. Журнал `logs/baseline.jsonl` содержит настройки, переданные `bid`, исходный текст каждой генерации и ошибки. Путь журнала можно задать через `--log`. При ответе с ошибкой формата или ссылок программа сохраняет исходный текст в журнал, продолжает прогон без повторного вызова и завершает его с кодом 1. В файле предсказаний остаются прошедшие проверку ответы. Для повторного прогона с сохранением прежних результатов задайте другие пути вывода и журнала.
+
+## Команды для следующих этапов
 
 ```bash
 python -m pip install -r requirements.txt
-python run.py --method baseline --input data/submission/inputs.jsonl --output data/submission/llm_raw.jsonl
 python run.py --method agent --input data/submission/inputs.jsonl --output data/submission/agent_raw.jsonl
 python scripts/validate.py --kind input --path data/submission/inputs.jsonl
 python scripts/check_submission.py --data-dir data/submission
