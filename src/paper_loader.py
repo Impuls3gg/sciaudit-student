@@ -1,10 +1,9 @@
 """Load baseline inputs and their source papers from the project data."""
 
-import json
 from dataclasses import dataclass
 from pathlib import Path
 
-from jsonschema import Draft202012Validator
+from src.validation import read_json, read_records, schema_validator
 
 
 @dataclass(frozen=True)
@@ -14,42 +13,39 @@ class ClaimCase:
     paper_path: Path
 
 
+def load_paper(path, validator):
+    paper = read_json(path)
+    error = next(validator.iter_errors(paper), None)
+    if error is not None:
+        raise ValueError(f"{path}: {error.json_path}: {error.message}")
+    if len({block["bid"] for block in paper["blocks"]}) != len(paper["blocks"]):
+        raise ValueError(f"{path}: duplicate block IDs")
+    return paper
+
+
 def load_cases(input_path, root):
-    schemas = root / "schemas"
-    input_validator = Draft202012Validator(
-        json.loads((schemas / "claim_input.schema.json").read_text(encoding="utf-8"))
-    )
-    paper_validator = Draft202012Validator(
-        json.loads((schemas / "paper.schema.json").read_text(encoding="utf-8"))
-    )
-    seen = set()
+    records = read_records(input_path, schema_validator(root, "input"))
+    paper_validator = schema_validator(root, "paper")
     papers = {}
     cases = []
-    with input_path.open(encoding="utf-8-sig") as file:
-        for line_num, line in enumerate(file, start=1):
-            if not line.strip():
-                continue
-            try:
-                record = json.loads(line)
-                input_validator.validate(record)
-            except json.JSONDecodeError as error:
-                raise ValueError(f"{input_path}:{line_num}: {error.msg}") from error
-            instance_id = record["instance_id"]
-            if instance_id in seen:
-                raise ValueError(f"{input_path}:{line_num}: duplicate instance_id {instance_id}")
-            seen.add(instance_id)
-
-            path = (root / record["article_path"]).resolve()
-            if path not in papers:
-                paper = json.loads(path.read_text(encoding="utf-8-sig"))
-                paper_validator.validate(paper)
-                if len({block["bid"] for block in paper["blocks"]}) != len(paper["blocks"]):
-                    raise ValueError(f"{path}: duplicate block IDs")
-                papers[path] = paper
-            if papers[path]["paper_id"] != record["paper_id"]:
-                raise ValueError(f"{input_path}:{line_num}: paper_id does not match {path}")
-            cases.append(ClaimCase(record, papers[path], path))
+    for instance_id, record in records.items():
+        path = (root / record["article_path"]).resolve()
+        if path not in papers:
+            papers[path] = load_paper(path, paper_validator)
+        if papers[path]["paper_id"] != record["paper_id"]:
+            raise ValueError(f"{input_path}: {instance_id}: paper_id does not match {path}")
+        cases.append(ClaimCase(record, papers[path], path))
 
     if not cases:
         raise ValueError(f"{input_path} contains no claims.")
     return cases
+
+
+def evidence_by_instance(cases):
+    bids = {}
+    result = {}
+    for case in cases:
+        if case.paper_path not in bids:
+            bids[case.paper_path] = {block["bid"] for block in case.paper["blocks"]}
+        result[case.record["instance_id"]] = bids[case.paper_path]
+    return result
